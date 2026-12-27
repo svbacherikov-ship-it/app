@@ -32,12 +32,15 @@ jobs:
           cp "$BT/aapt2" "$BT/zipalign" toolchain/android-16/
           cp "$BT/lib/apksigner.jar" "$BT/lib/d8.jar" toolchain/android-16/lib/
           cp "$ANDROID_HOME/platforms/android-36/android.jar" toolchain/android-36/
+          SO=$(find "$ANDROID_HOME" -type f -name 'libc++.so' -print -quit)
+          if [[ -z "$SO" ]]; then echo "Missing libc++.so" >&2; exit 1; fi
+          cp "$SO" toolchain/android-16/
           curl -fLsS --retry 3 'https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.39.0/ecj-3.39.0.jar' -o toolchain/downloads/ecj.jar
           chmod +x toolchain/android-16/aapt2 toolchain/android-16/zipalign
           du -ah toolchain | sort -h | tail
       - uses: actions/upload-artifact@v4
         with:
-          name: pem-android-toolchain
-          path: toolchain/
+          name: pem-android-toolchain-libs
+          path: toolchain/android-16/libc++.so
           retention-days: 1
           compression-level: 6
